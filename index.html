@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Generate Google autocomplete keyword ideas by expanding a base keyword with letters and numbers."
+    />
+    <title>Keyword Suggestion Generator</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <div class="brand">
+          <span class="logo" aria-hidden="true">KW</span>
+          <div>
+            <p class="eyebrow">SEO Keyword Tool</p>
+            <h1>Keyword Suggestion Generator</h1>
+          </div>
+        </div>
+        <p class="subtitle">
+          Expand a base keyword with letters or numbers and pull real Google
+          autocomplete suggestions in seconds.
+        </p>
+      </header>
+
+      <section class="card input-card" aria-label="Keyword generator">
+        <form id="keyword-form" class="form-grid">
+          <div class="field">
+            <label for="base-keyword">Base keyword</label>
+            <input
+              type="text"
+              id="base-keyword"
+              name="base-keyword"
+              placeholder="e.g. best laptop"
+              autocomplete="off"
+              required
+            />
+          </div>
+
+          <fieldset class="field">
+            <legend>Expansion mode</legend>
+            <div class="radio-group">
+              <label class="radio">
+                <input type="radio" name="expansion-mode" value="alpha" checked />
+                Alphabet (A-Z)
+              </label>
+              <label class="radio">
+                <input type="radio" name="expansion-mode" value="numeric" />
+                Numbers (0-9)
+              </label>
+              <label class="radio">
+                <input type="radio" name="expansion-mode" value="alphanumeric" />
+                Alphabet + Numbers
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="actions">
+            <button type="submit" class="btn primary" id="generate-btn">
+              Generate Suggestions
+            </button>
+            <button type="button" class="btn secondary" id="clear-btn">
+              Clear
+            </button>
+          </div>
+        </form>
+
+        <div class="status-bar">
+          <div class="loading" id="loading-indicator" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Fetching suggestions...</span>
+          </div>
+          <p class="status-message" id="status-message" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="card results-card" aria-label="Suggestion results">
+        <div class="results-header">
+          <div>
+            <h2>Results</h2>
+            <p class="count">
+              Total keywords: <span id="keyword-count">0</span>
+            </p>
+          </div>
+          <button type="button" class="btn secondary" id="copy-btn" disabled>
+            Copy to Clipboard
+          </button>
+        </div>
+
+        <div
+          class="results-container"
+          id="results-container"
+          role="region"
+          aria-live="polite"
+        >
+          <p class="empty-state" id="empty-state">
+            No suggestions yet. Generate to see results.
+          </p>
+          <ul class="results-list" id="results-list"></ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Powered by Google Autocomplete. This tool is for keyword research and
+        SEO planning.
+      </p>
+    </footer>
+  </body>
+</html>
