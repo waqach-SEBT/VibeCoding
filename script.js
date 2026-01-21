@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const resultsList = document.getElementById("results-list");
   const keywordCount = document.getElementById("keyword-count");
   const emptyState = document.getElementById("empty-state");
+  const countrySelect = document.getElementById("country-select");
 
   let currentResults = [];
 
@@ -20,9 +21,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const numbers = Array.from({ length: 10 }, (_, i) => String(i));
 
   // Read the selected radio option value for expansion mode.
-  const getSelectedMode = () =>
-    document.querySelector("input[name='expansion-mode']:checked")?.value ||
-    "alpha";
+  const getSelectedMode = () => {
+    const selected = document.querySelector(
+      "input[name='expansion-mode']:checked"
+    );
+    return selected ? selected.value : "alpha";
+  };
 
   // Build the suffix list based on the selected mode.
   const getSuffixesForMode = (mode) => {
@@ -35,6 +39,22 @@ document.addEventListener("DOMContentLoaded", () => {
       default:
         return alphabet;
     }
+  };
+
+  // Read country + language values for localized suggestions.
+  const getCountrySettings = () => {
+    if (!countrySelect) {
+      return { countryCode: "GLOBAL", language: "en" };
+    }
+
+    const selectedOption = countrySelect.options[countrySelect.selectedIndex];
+    const countryCode = selectedOption ? selectedOption.value : "GLOBAL";
+    const language =
+      selectedOption && selectedOption.dataset
+        ? selectedOption.dataset.language
+        : "en";
+
+    return { countryCode, language };
   };
 
   // Turn the base keyword and suffixes into full queries.
@@ -77,12 +97,25 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // Fetch suggestions from Google Autocomplete for one query.
-  const fetchSuggestions = async (query) => {
-    const endpoint =
-      "https://suggestqueries.google.com/complete/search?client=firefox&q=";
-    const url = `${endpoint}${encodeURIComponent(query)}`;
+  const fetchSuggestions = async (query, countryCode, language) => {
+    const url = new URL(
+      "https://suggestqueries.google.com/complete/search"
+    );
+    url.searchParams.set("client", "firefox");
+    url.searchParams.set("q", query);
 
-    const response = await fetch(url, { method: "GET", mode: "cors" });
+    if (language) {
+      url.searchParams.set("hl", language);
+    }
+
+    if (countryCode && countryCode !== "GLOBAL") {
+      url.searchParams.set("gl", countryCode);
+    }
+
+    const response = await fetch(url.toString(), {
+      method: "GET",
+      mode: "cors",
+    });
     if (!response.ok) {
       throw new Error("Suggestion request failed");
     }
@@ -96,9 +129,9 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // Fetch suggestions for all queries and merge unique results.
-  const fetchAllSuggestions = async (queries) => {
+  const fetchAllSuggestions = async (queries, countryCode, language) => {
     const settledResults = await Promise.allSettled(
-      queries.map((query) => fetchSuggestions(query))
+      queries.map((query) => fetchSuggestions(query, countryCode, language))
     );
 
     const combined = new Set();
@@ -160,7 +193,12 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const mode = getSelectedMode();
       const queries = buildQueries(baseKeyword, mode);
-      const { keywords, failedRequests } = await fetchAllSuggestions(queries);
+      const { countryCode, language } = getCountrySettings();
+      const { keywords, failedRequests } = await fetchAllSuggestions(
+        queries,
+        countryCode,
+        language
+      );
 
       currentResults = keywords;
       renderResults(currentResults);
